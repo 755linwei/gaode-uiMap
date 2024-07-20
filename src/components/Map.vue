@@ -47,7 +47,7 @@ import { onMounted, onUnmounted, ref } from "vue";
 import AMapLoader from "@amap/amap-jsapi-loader";
 import logo from "@/assets/vue.svg"
 window._AMapSecurityConfig = {
-  securityJsCode: "a72dc774a9944d604edefa19ebf60db5",
+  securityJsCode: "xxx",
 };
 let map: any = null
 let placeSearch,
@@ -96,7 +96,7 @@ onMounted(() => {
 
 async function initMap() {
   await AMapLoader.load({
-    key: 'af470b63cde6d5c76a4652811aab6445',
+    key: 'xxx',
     version: '2.0',
     plugins:
         [ 'AMap.ToolBar',
