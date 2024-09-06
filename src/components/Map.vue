@@ -192,6 +192,23 @@ async function initMap() {
 
         // 覆盖物
         mouseTool = new AMap.MouseTool(map); //创建鼠标工具插件实例
+
+
+        // 区域高亮
+        var distProvince = new AMap.DistrictLayer.Province({
+          zIndex: 10, //设置图层层级
+          zooms: [2, 15], //设置图层显示范围
+          adcode: "620000", //设置行政区 adcode 所有省份的adcode前往utils/adcode.txt查看
+          depth: 0, //设置数据显示层级，0：显示国家面，1：显示省级，当国家为中国时设置depth为2的可以显示市一级
+        });
+
+        // 设置行政区图层样式
+        distProvince.setStyles({
+          "stroke-width": 2, //描边线宽
+          "province-stroke": "#ff714d", //描边颜色
+          fill: "rgba(0,0,0,0.3)",
+        });
+        map.add(distProvince);
       }
   );
 }
