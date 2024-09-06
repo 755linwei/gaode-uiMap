@@ -18,13 +18,15 @@
       </el-select>
       <el-button @click="goView" style="margin-left: 10px">搜索</el-button>
     </div>
-    <div style="height: 400px; width: 600px; position: absolute; top: 100px; z-index: 9999; border: 1px springgreen solid" v-if="routeArr.length > 0">
-      路线规划策略： {{policy}}
+    <div
+        style="height: 400px; width: 600px; position: absolute; top: 100px; z-index: 9999; border: 1px springgreen solid"
+        v-if="routeArr.length > 0">
+      路线规划策略： {{ policy }}
       <el-row
-        v-for="(item, index) in routeArr"
-        :key="index"
+          v-for="(item, index) in routeArr"
+          :key="index"
       >
-        {{item.instruction}}
+        {{ item.instruction }}
       </el-row>
     </div>
     <div id="amap"></div>
@@ -43,11 +45,12 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from "vue";
+import {onMounted, onUnmounted, ref} from "vue";
 import AMapLoader from "@amap/amap-jsapi-loader";
 import logo from "@/assets/vue.svg"
+
 window._AMapSecurityConfig = {
-  securityJsCode: "xxx",
+  securityJsCode: "d7b486a6164fab9faee5a9ec1ba12c6a",
 };
 let map: any = null
 let placeSearch,
@@ -96,10 +99,10 @@ onMounted(() => {
 
 async function initMap() {
   await AMapLoader.load({
-    key: 'xxx',
+    key: 'f8cc8bca3b3a61374f1b0d27f0f51879',
     version: '2.0',
     plugins:
-        [ 'AMap.ToolBar',
+        ['AMap.ToolBar',
           'AMap.Scale',
           'AMap.Geolocation',
           'AMap.PlaceSearch',
@@ -115,17 +118,38 @@ async function initMap() {
   }).then(AMap => {
         AMapObj = AMap
         map = new AMap.Map('amap', {
-          zoom: 12,
+          zoom: 15,
           resizeEnable: true,
           /**
            * 创建AMap.Map对象时如果没有传入center参数
            * 地图也会自动定位到您所在城市并显示，这就是JS API的初始加载定位：无需传入对应参数就能获取大致的定位信息
            * 但是当写了center参数，那么地图也会显示到您传入的center参数对应的位置
            */
-          center: [103.841856, 36.053549],
+          // center: [103.841856, 36.053549],
+          center: [103.70391, 36.49218], // 初始中心点坐标
           // center: [116.397428, 39.90923],
           viewMode: "3D",
         })
+
+        // 自定义图层
+        let imageLayer: any = null
+        let layers = []
+        let bounds = new AMap.Bounds(
+            [103.691881, 36.487252],  //左下角
+            [103.716512, 36.500069]  //右上角
+        )
+        // 图片地图配置
+        imageLayer = new AMap.ImageLayer({
+          url: 'src/assets/ls-bg.png',
+          bounds,
+          zoom: 15,//级别
+        });
+
+        layers.push(imageLayer)
+        // 添加自定义图层
+        map.add(layers);
+
+
         // 图层切换
         const mapType = new AMap.MapType()
         // 鹰眼
@@ -148,7 +172,7 @@ async function initMap() {
           showMarker: true,        //定位成功后在定位到的位置显示点标记，默认：true
           showCircle: true,        //定位成功后用圆圈表示定位精度范围，默认：true
           panToLocation: true,     //定位成功后将定位到的位置作为地图中心点，默认：true
-          zoomToAccuracy:true      //定位成功后调整地图视野范围使定位位置及精度范围视野内可见，默认：false
+          zoomToAccuracy: true      //定位成功后调整地图视野范围使定位位置及精度范围视野内可见，默认：false
         });
         geocoder = new AMap.Geocoder({
           city: '全国',
@@ -192,7 +216,7 @@ const poiSearch = () => {
 
 // 鼠标双击事件
 const doubleClick = (e) => {
-  console.log('您在 [ '+e.lnglat.getLng()+','+e.lnglat.getLat()+' ] 的位置双击了地图！')
+  console.log('您在 [ ' + e.lnglat.getLng() + ',' + e.lnglat.getLat() + ' ] 的位置双击了地图！')
   const x = e.lnglat.getLng()
   const y = e.lnglat.getLat()
   showInfo(e, x, y)
@@ -205,7 +229,7 @@ const showInfoMove = () => {
 
 // 鼠标点击事件
 const signClick = (e) => {
-  console.log('您在 [ '+e.lnglat.getLng()+','+e.lnglat.getLat()+' ] 的位置单击了地图！')
+  console.log('您在 [ ' + e.lnglat.getLng() + ',' + e.lnglat.getLat() + ' ] 的位置单击了地图！')
   const x = e.lnglat.getLng()
   const y = e.lnglat.getLat()
   showInfo(e, x, y)
@@ -220,8 +244,8 @@ const bindEvent = () => {
 }
 
 // 信息窗体
-const showInfo = (e: any, x: any, y: any, ) => {
-  geocoder.getAddress(e.lnglat,(status, result) => {
+const showInfo = (e: any, x: any, y: any,) => {
+  geocoder.getAddress(e.lnglat, (status, result) => {
     if (status === 'complete' && result.regeocode) {
       const address = result.regeocode.formattedAddress
       const infoContent = `
@@ -337,8 +361,8 @@ const goView = () => {
     policy: rule.value  // 路线最快
   })
   const points = [
-    { keyword: startName.value, city: '兰州' },
-    { keyword: endName.value, city: '兰州' }
+    {keyword: startName.value, city: '兰州'},
+    {keyword: endName.value, city: '兰州'}
   ]
 
   driving.search(points, (status, result) => {
@@ -382,6 +406,7 @@ onUnmounted(() => {
   right: 200px;
   display: flex;
   justify-content: center;
+
   .select {
     background-color: white;
     padding: 0 10px;
@@ -389,6 +414,7 @@ onUnmounted(() => {
     border: 1px solid #ccc;
     border-radius: 5px;
   }
+
   .action {
     display: flex;
     align-items: center;
