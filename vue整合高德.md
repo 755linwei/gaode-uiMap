@@ -1718,7 +1718,7 @@ const goView = () => {
 }
 ```
 
-### 完整代码
+## 完整代码
 
 Map.vue
 
@@ -2209,3 +2209,110 @@ export default defineConfig({
 })
 ```
 
+# 区域高亮
+
+## 省份编码
+
+```
+adcode = [
+
+  {adcode: "110000", name: "北京市"},
+  {adcode: "120000", name: "天津市"},
+  {adcode: "130000", name: "河北省"},
+  {adcode: "140000", name: "山西省"},
+  {adcode: "150000", name: "内蒙古自治区"},
+
+  {adcode: "210000", name: "辽宁省"},
+  {adcode: "220000", name: "吉林省"},
+  {adcode: "230000", name: "黑龙江省"},
+
+  {adcode: "310000", name: "上海市"},
+  {adcode: "320000", name: "江苏省"},
+  {adcode: "330000", name: "浙江省"},
+  {adcode: "340000", name: "安徽省"},
+  {adcode: "350000", name: "福建省"},
+  {adcode: "360000", name: "江西省"},
+  {adcode: "370000", name: "山东省"},
+
+  {adcode: "410000", name: "河南省"},
+  {adcode: "420000", name: "湖北省"},
+  {adcode: "430000", name: "湖南省"},
+  {adcode: "440000", name: "广东省"},
+  {adcode: "450000", name: "广西壮族自治区"},
+  {adcode: "460000", name: "海南省"},
+
+  {adcode: "500000", name: "重庆市"},
+  {adcode: "510000", name: "四川省"},
+  {adcode: "520000", name: "贵州省"},
+  {adcode: "530000", name: "云南省"},
+  {adcode: "540000", name: "西藏自治区"},
+
+  {adcode: "610000", name: "陕西省"},
+  {adcode: "620000", name: "甘肃省"},
+  {adcode: "630000", name: "青海省"},
+  {adcode: "640000", name: "宁夏回族自治区"},
+  {adcode: "650000", name: "新疆维吾尔自治区"},
+
+  {adcode: "710000", name: "台湾省"},
+  {adcode: "810000", name: "香港特别行政区"},
+  {adcode: "820000", name: "澳门特别行政区"},
+]
+
+```
+
+## 代码
+
+```ts
+// 区域高亮
+var distProvince = new AMap.DistrictLayer.Province({
+  zIndex: 10, //设置图层层级
+  zooms: [2, 15], //设置图层显示范围
+  // adcode: "620000", //设置行政区 adcode 所有省份的adcode前往utils/adcode.txt查看
+  adcode: "340000", // 安徽
+  depth: 0, //设置数据显示层级，0：显示国家面，1：显示省级，当国家为中国时设置depth为2的可以显示市一级
+});
+
+// 设置行政区图层样式
+distProvince.setStyles({
+  "stroke-width": 2, //描边线宽
+  "province-stroke": "#ff714d", //描边颜色
+  fill: "rgba(0,0,0,0.3)",
+});
+map.add(distProvince);
+```
+
+## 效果图
+
+![image-20250102095104178](./assets/image-20250102095104178.png)
+
+# 贴图
+
+## 代码
+
+```ts
+// 贴图
+const createMyTexture = (map: any) => {
+  let imageLayer: any = null
+  let layers = []
+  let bounds = new AMapObj.Bounds(
+      [103.691881, 36.487252],  //左下角
+      [103.716512, 36.500069]  //右上角
+  )
+  // 图片地图配置
+  imageLayer = new AMapObj.ImageLayer({
+    url: 'src/assets/ls-bg.png',
+    bounds,
+    zoom: 15,//级别
+  });
+
+  layers.push(imageLayer)
+  // 添加贴图
+  map.add(layers);
+}
+```
+
+
+
+## 效果
+
+![image-20250102095413007](./assets/image-20250102095413007.png)

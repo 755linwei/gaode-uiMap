@@ -48,6 +48,8 @@
 import {onMounted, onUnmounted, ref} from "vue";
 import AMapLoader from "@amap/amap-jsapi-loader";
 import logo from "@/assets/vue.svg"
+import forklift from "@/assets/forklift.png";
+
 
 window._AMapSecurityConfig = {
   securityJsCode: "d7b486a6164fab9faee5a9ec1ba12c6a",
@@ -92,9 +94,15 @@ const routeRules = [
 let routeArr = ref([])
 let policy = ref('')
 
+const overlayGroup = ref()
+
+const carMarker = ref() // 叉车点标记
+const deviceObj = ref<{[k:string]: any} | undefined | null >({})
+
 
 onMounted(() => {
   initMap();
+
 });
 
 async function initMap() {
@@ -131,23 +139,10 @@ async function initMap() {
           viewMode: "3D",
         })
 
-        // 自定义图层
-        let imageLayer: any = null
-        let layers = []
-        let bounds = new AMap.Bounds(
-            [103.691881, 36.487252],  //左下角
-            [103.716512, 36.500069]  //右上角
-        )
-        // 图片地图配置
-        imageLayer = new AMap.ImageLayer({
-          url: 'src/assets/ls-bg.png',
-          bounds,
-          zoom: 15,//级别
-        });
+    getTrackData()
 
-        layers.push(imageLayer)
-        // 添加自定义图层
-        map.add(layers);
+        // 贴图
+        createMyTexture(map)
 
 
         // 图层切换
@@ -198,7 +193,8 @@ async function initMap() {
         var distProvince = new AMap.DistrictLayer.Province({
           zIndex: 10, //设置图层层级
           zooms: [2, 15], //设置图层显示范围
-          adcode: "620000", //设置行政区 adcode 所有省份的adcode前往utils/adcode.txt查看
+          // adcode: "620000", //设置行政区 adcode 所有省份的adcode前往utils/adcode.txt查看
+          adcode: "340000", // 安徽
           depth: 0, //设置数据显示层级，0：显示国家面，1：显示省级，当国家为中国时设置depth为2的可以显示市一级
         });
 
@@ -209,8 +205,68 @@ async function initMap() {
           fill: "rgba(0,0,0,0.3)",
         });
         map.add(distProvince);
+
+
+
+    // 添加插件
+    AMap.plugin('AMap.MoveAnimation', function(){
+
+      overlayGroup.value = new AMap.OverlayGroup()
+      overlayGroup.value.show()
+
+      var icon = new AMap.Icon({
+        size: new AMap.Size(25, 25), // 图标尺寸
+        image: forklift, // Icon的图像
+        imageOffset: new AMap.Pixel(0, 0), // 图像相对展示区域的偏移量，适于雪碧图等
+        imageSize: new AMap.Size(30, 30)
+      });
+
+      carMarker.value = new AMap.Marker({
+        position: [103.7, 36.5], // 经纬度对象，也可以是经纬度构成的一维数组[116.39, 39.9]
+        title: '叉车',
+        zIndex: 999,
+        icon: icon,
+        anchor:'bottom-center',
+        label: {
+          direction:'bottom',
+          offset: new AMap.Pixel(0, 5),  //设置文本标注偏移量
+          content: "<div class='info'>我是 marker 的 label 标签</div>", //设置文本标注内容
+          style: {
+            'transform': 'rotate(0)'
+          }
+        },
+        offset: new AMap.Pixel(-15, -25)
+      })
+      carMarker.value.on("click", function (e) {
+        console.log("你点击了Marker", e);
+      });
+      carMarker.value.hide()
+      carMarker.value.addTo(map.value)
+      map.value?.add(overlayGroup.value)
+    });
+
       }
   );
+}
+
+// 贴图
+const createMyTexture = (map: any) => {
+  let imageLayer: any = null
+  let layers = []
+  let bounds = new AMapObj.Bounds(
+      [103.691881, 36.487252],  //左下角
+      [103.716512, 36.500069]  //右上角
+  )
+  // 图片地图配置
+  imageLayer = new AMapObj.ImageLayer({
+    url: 'src/assets/ls-bg.png',
+    bounds,
+    zoom: 15,//级别
+  });
+
+  layers.push(imageLayer)
+  // 添加贴图
+  map.add(layers);
 }
 
 // 搜索
@@ -393,6 +449,100 @@ const goView = () => {
     }
   })
 }
+
+
+// 动态轨迹数据
+const trackData = ref([
+    [
+      103.69738666739352,
+      36.48936555995377
+    ],
+    [
+      103.69738666739352,
+      36.48936555995377
+    ],
+    [
+      103.69738666739352,
+      36.48936555995377
+    ],
+    [
+      103.69717250586922,
+      36.488922488183135
+    ],
+    [
+      103.6972183941377,
+      36.488949281741796
+    ],
+    [
+      103.69675952338595,
+      36.48894849427901
+    ],
+    [
+      103.69675952338595,
+      36.48894849427901
+    ],
+    [
+      103.69675952338595,
+      36.48894849427901
+    ],
+    [
+      103.69704250182244,
+      36.48909400444933
+    ],
+    [
+      103.69704250182244,
+      36.48909400444933
+    ],
+    [
+      103.69704250182244,
+      36.48909400444933
+    ],
+    [
+      103.69704250182244,
+      36.48909400444933
+    ],
+    [
+      103.69704250182244,
+      36.48909400444933
+    ],
+    [
+      103.69704250182244,
+      36.48909400444933
+    ],
+    [
+      103.69719548790421,
+      36.48965909767394
+    ],
+    [
+      103.69719548790421,
+      36.48965909767394
+    ],
+    [
+      103.69719548790421,
+      36.48965909767394
+    ],
+    [
+      103.69719548790421,
+      36.48965909767394
+    ],
+    [
+      103.69969627064054,
+      36.49002588630411
+    ],
+    [
+      103.6996733727784,
+      36.49086927902048
+    ],
+    [
+      103.6996733727784,
+      36.49086927902048
+    ],
+    [
+      103.6996733727784,
+      36.49086927902048
+    ]
+  ]
+)
 
 
 onUnmounted(() => {
